@@ -3,26 +3,227 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Diary · Black Dog World.</title>
+<title>Diary - Black Dog World.</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
-    background: #000; color: #fff;
-    font-family: "Helvetica Neue", Helvetica, Arial, "PingFang SC", sans-serif;
-    min-height: 100vh; display: flex; align-items: center; justify-content: center;
-    -webkit-font-smoothing: antialiased; text-align: center;
+    background: #000; color: #fff; line-height: 1.6; padding: 40px 16px 80px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   }
-  h1 { font-size: 28px; font-weight: 600; letter-spacing: 1px; margin-bottom: 16px; }
-  p { color: #888; font-size: 14px; margin-bottom: 28px; }
-  a { color: #fff; font-size: 14px; text-decoration: none; border: 1px solid #444; border-radius: 6px; padding: 8px 16px; }
-  a:hover { background: #fff; color: #000; }
+  .container { max-width: 600px; margin: 0 auto; }
+  .header { text-align: center; margin-bottom: 30px; }
+  .header h1 { font-size: 24px; letter-spacing: 2px; }
+  .back-btn {
+    display: inline-block; margin-top: 12px; padding: 5px 15px;
+    border: 1px solid #fff; border-radius: 4px; color: #fff; text-decoration: none; font-size: 14px;
+  }
+  .back-btn:hover { background: #fff; color: #000; }
+
+  /* 发布面板（点齿轮展开） */
+  .composer { display: none; border: 1px solid #333; border-radius: 8px; padding: 16px; margin-bottom: 28px; }
+  .composer.show { display: block; }
+  .composer textarea {
+    width: 100%; min-height: 80px; background: #111; color: #fff; border: 1px solid #333;
+    border-radius: 6px; padding: 10px; font-size: 15px; resize: vertical;
+  }
+  .composer .row { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; align-items: center; }
+  .composer input[type=password] {
+    background: #111; color: #fff; border: 1px solid #333; border-radius: 6px; padding: 8px 10px; font-size: 14px;
+  }
+  .preview-imgs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .preview-imgs img { width: 70px; height: 70px; object-fit: cover; border-radius: 4px; }
+  .btn {
+    background: #fff; color: #000; border: none; border-radius: 6px; padding: 8px 18px;
+    font-size: 14px; cursor: pointer; font-weight: bold;
+  }
+  .btn-ghost { background: transparent; color: #fff; border: 1px solid #444; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+
+  /* 朋友圈条目 */
+  .moment-item { display: flex; margin-bottom: 26px; border-bottom: 1px solid #1c1c1c; padding-bottom: 18px; }
+  .avatar { width: 42px; height: 42px; border-radius: 5px; margin-right: 14px; flex-shrink: 0; overflow: hidden; background: #222; }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .content { flex: 1; min-width: 0; }
+  .name { color: #8a8a8a; font-size: 14px; margin-bottom: 4px; }
+  .text { font-size: 15px; white-space: pre-wrap; word-wrap: break-word; margin-bottom: 10px; }
+  .images { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+  .images img { width: calc(33.33% - 4px); aspect-ratio: 1/1; object-fit: cover; border-radius: 4px; cursor: pointer; }
+  .images.single img { width: 60%; aspect-ratio: auto; }
+  .images.two img { width: calc(50% - 3px); aspect-ratio: auto; }
+  .meta { display: flex; justify-content: space-between; align-items: center; color: #555; font-size: 12px; }
+  .del { color: #555; cursor: pointer; font-size: 12px; border: 1px solid #333; border-radius: 4px; padding: 1px 8px; display: none; }
+  .del:hover { color: #ff5c5c; border-color: #ff5c5c; }
+  .loading, .empty { text-align: center; color: #666; padding: 40px 0; }
+  .fab {
+    position: fixed; right: 18px; bottom: 18px; width: 48px; height: 48px; border-radius: 50%;
+    background: #fff; color: #000; font-size: 26px; border: none; cursor: pointer; line-height: 48px;
+  }
+  .toast {
+    position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%);
+    background: #222; color: #fff; padding: 10px 18px; border-radius: 6px; font-size: 14px;
+    opacity: 0; transition: opacity .3s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+  /* 图片点击放大 */
+  .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.9); display: none; align-items: center; justify-content: center; z-index: 99; }
+  .lightbox.show { display: flex; }
+  .lightbox img { max-width: 92%; max-height: 92%; }
 </style>
 </head>
 <body>
-  <main>
-    <h1>Diary</h1>
-    <p>建设中，敬请期待。</p>
-    <a href="./">← 返回主页</a>
-  </main>
+<div class="container">
+  <div class="header">
+    <h1>DIARY</h1>
+    <a href="./" class="back-btn">&larr; 返回首页</a>
+  </div>
+
+  <!-- 发布面板 -->
+  <div class="composer" id="composer">
+    <textarea id="postText" placeholder="此刻的想法..."></textarea>
+    <div class="preview-imgs" id="previewImgs"></div>
+    <div class="row">
+      <label class="btn btn-ghost" style="font-weight:normal">
+        选图
+        <input type="file" id="postImages" accept="image/*" multiple hidden>
+      </label>
+      <input type="password" id="postPwd" placeholder="发布密码">
+      <button class="btn" id="publishBtn" onclick="publishPost()">发布</button>
+    </div>
+  </div>
+
+  <div id="feed"><div class="loading">加载中...</div></div>
+</div>
+
+<button class="fab" onclick="toggleComposer()" title="发布日记">+</button>
+<div class="lightbox" id="lightbox" onclick="this.classList.remove('show')"><img id="lightboxImg" src=""></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const API_BASE = 'https://heigou-tiandi-api.onrender.com';
+const AVATAR = 'dog.jpg'; // 头像（主页同一张狗头照）
+
+// 后端返回的图片路径可能是相对路径，统一补上域名
+function fullUrl(u) { return u && u.startsWith('/') ? API_BASE + u : u; }
+
+let uploadedImages = [];
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+function toggleComposer() { document.getElementById('composer').classList.toggle('show'); }
+function fmtDate(iso) {
+  const d = new Date(iso);
+  const p = n => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+function openImg(url) {
+  document.getElementById('lightboxImg').src = url;
+  document.getElementById('lightbox').classList.add('show');
+}
+
+function renderFeed(posts) {
+  const feed = document.getElementById('feed');
+  if (!posts.length) { feed.innerHTML = '<div class="empty">还没有日记，点右下角 + 写第一条</div>'; return; }
+  feed.innerHTML = posts.map(p => {
+    let imgHtml = '';
+    if (p.images && p.images.length) {
+      const cls = p.images.length === 1 ? 'single' : (p.images.length === 2 ? 'two' : '');
+      imgHtml = '<div class="images ' + cls + '">' +
+        p.images.map(u => '<img src="' + fullUrl(u) + '" onclick="openImg(this.src)" loading="lazy">').join('') + '</div>';
+    }
+    const txt = p.text ? '<div class="text">' + escapeHtml(p.text) + '</div>' : '';
+    return '<div class="moment-item">' +
+      '<div class="avatar"><img src="' + AVATAR + '" alt=""></div>' +
+      '<div class="content"><div class="name">Black Dog</div>' + txt + imgHtml +
+      '<div class="meta"><span>' + fmtDate(p.time) + '</span>' +
+      '<span class="del" data-id="' + p.id + '" onclick="deletePost(' + p.id + ')">删除</span></div>' +
+      '</div></div>';
+  }).join('');
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+async function loadPosts() {
+  try {
+    const res = await fetch(API_BASE + '/api/posts');
+    const data = await res.json();
+    renderFeed(data.success ? data.posts : []);
+  } catch (e) {
+    document.getElementById('feed').innerHTML = '<div class="empty">加载失败：' + e.message + '</div>';
+  }
+}
+
+// 本地选图预览
+document.getElementById('postImages').addEventListener('change', function(e) {
+  const box = document.getElementById('previewImgs');
+  box.innerHTML = '';
+  [...e.target.files].forEach(f => {
+    const img = document.createElement('img');
+    img.src = URL.createObjectURL(f);
+    box.appendChild(img);
+  });
+});
+
+async function publishPost() {
+  const text = document.getElementById('postText').value.trim();
+  const pwd = document.getElementById('postPwd').value;
+  const fileInput = document.getElementById('postImages');
+  const files = [...fileInput.files];
+  if (!text && files.length === 0) { toast('内容为空'); return; }
+  if (!pwd) { toast('请输入发布密码'); return; }
+
+  const btn = document.getElementById('publishBtn');
+  btn.disabled = true; btn.textContent = '发布中...';
+
+  try {
+    // 1. 先逐张上传图片到腾讯云 COS (feed/images/)
+    const imageUrls = [];
+    for (const f of files) {
+      const fd = new FormData();
+      fd.append('file', f);
+      fd.append('password', pwd);
+      const r = await fetch(API_BASE + '/api/diary/images', { method: 'POST', body: fd });
+      const d = await r.json().catch(() => ({}));
+      if (!d.success) throw new Error(d.detail || d.error || '图片上传失败');
+      imageUrls.push(d.url);
+    }
+    // 2. 再发布动态（正文 + 图片URL数组）
+    const r2 = await fetch(API_BASE + '/api/posts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: text, images: imageUrls, password: pwd })
+    });
+    const d2 = await r2.json().catch(() => ({}));
+    if (!d2.success) throw new Error(d2.detail || d2.error || '发布失败');
+    toast('发布成功');
+    document.getElementById('postText').value = '';
+    fileInput.value = '';
+    document.getElementById('previewImgs').innerHTML = '';
+    toggleComposer();
+    loadPosts();
+  } catch (e) {
+    toast('失败：' + e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = '发布';
+  }
+}
+
+async function deletePost(id) {
+  const pwd = prompt('请输入删除密码');
+  if (!pwd) return;
+  try {
+    const r = await fetch(API_BASE + '/api/posts/' + id + '?password=' + encodeURIComponent(pwd), { method: 'DELETE' });
+    const d = await r.json().catch(() => ({}));
+    if (!d.success) throw new Error(d.detail || d.error || '删除失败');
+    toast('已删除'); loadPosts();
+  } catch (e) { toast('失败：' + e.message); }
+}
+
+loadPosts();
+</script>
 </body>
 </html>
