@@ -1,0 +1,1693 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#e07a5f">
+    <link rel="manifest" href="manifest.json">
+    <title>黑狗天地</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ========== 主页：极简三行 ========== */
+        .home-section {
+            position: relative;
+            width: 100%;
+            min-height: 100vh;
+            background: url('bg-deer-compressed.jpg') center/cover no-repeat;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-align: center;
+        }
+
+        .home-section::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.35);
+            z-index: 1;
+        }
+
+        .home-content {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .home-title {
+            font-size: 64px;
+            font-weight: 700;
+            letter-spacing: 12px;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+
+        .home-quote {
+            font-size: 18px;
+            font-weight: 300;
+            opacity: 0.85;
+            letter-spacing: 3px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        .home-icons {
+            display: flex;
+            gap: 40px;
+            margin-top: 20px;
+        }
+
+        .home-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(10px);
+            border: 1.5px solid rgba(255, 255, 255, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .home-icon:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+
+        /* ========== 资料心得页面 ========== */
+        .page-section {
+            display: none;
+            min-height: 100vh;
+            background: url('bg-deer-compressed.jpg') center/cover no-repeat fixed;
+            color: white;
+            padding: 60px 40px;
+            position: relative;
+        }
+
+        .page-section::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(40, 30, 20, 0.88);
+            z-index: 0;
+        }
+
+        .page-section > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .page-section.active {
+            display: block;
+        }
+
+        .page-header {
+            max-width: 1400px;
+            margin: 0 auto 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .page-header h2 {
+            font-size: 28px;
+            font-weight: 600;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        .back-btn {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .content-grid {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+        }
+
+        .column {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            min-height: 400px;
+            max-height: 600px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .column-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .column-icon { font-size: 24px; }
+
+        .column-title {
+            font-size: 16px;
+            font-weight: 600;
+            flex: 1;
+        }
+
+        .column-count {
+            background: rgba(224, 122, 95, 0.9);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .file-list-container {
+            overflow-y: auto;
+            flex: 1;
+            max-height: 450px;
+        }
+
+        .file-list { list-style: none; }
+
+        .file-item {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .file-item:hover {
+            border-color: rgba(224, 122, 95, 0.6);
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .delete-btn {
+            opacity: 0;
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: rgba(255, 68, 68, 0.9);
+            color: white;
+            border: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.3s;
+        }
+
+        .file-item:hover .delete-btn { opacity: 1; }
+
+        .file-name {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 6px;
+            padding-right: 30px;
+        }
+
+        .file-meta {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: rgba(255, 255, 255, 0.4);
+            display: none;
+        }
+
+        .empty-state div { font-size: 48px; margin-bottom: 12px; }
+
+        /* ========== 上传按钮 ========== */
+        .upload-trigger-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            color: rgba(255, 255, 255, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            font-size: 18px;
+            font-weight: 600;
+            font-family: 'Segoe UI', 'PingFang SC', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            letter-spacing: 1px;
+        }
+
+        .upload-trigger-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            color: rgba(255, 255, 255, 0.7);
+            transform: scale(1.05);
+        }
+
+        /* ========== 弹窗样式 ========== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.show { display: flex; }
+
+        .modal {
+            background: rgba(60, 45, 30, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            padding: 32px;
+            width: 90%;
+            max-width: 480px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 24px;
+        }
+
+        .form-group { margin-bottom: 20px; }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .form-group select, .form-group input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 14px;
+        }
+
+        .add-file-btn {
+            border: 2px dashed rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .add-file-btn:hover { border-color: #e07a5f; }
+
+        .add-file-btn.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .add-file-btn.file-selected {
+            border-color: #4caf50;
+            background: rgba(76, 175, 80, 0.1);
+        }
+
+        .progress-container { display: none; margin-top: 16px; }
+
+        .progress-bar {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #e07a5f;
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-cancel {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+        }
+
+        .btn-confirm {
+            background: #e07a5f;
+            color: white;
+        }
+
+        .btn-confirm:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* 密码弹窗 */
+        .password-modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .password-modal-overlay.show { display: flex; }
+
+        .password-modal {
+            background: rgba(60, 45, 30, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            padding: 32px;
+            width: 90%;
+            max-width: 400px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            text-align: center;
+        }
+
+        .password-modal-title {
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+
+        .password-input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 16px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        /* ========== 英语角页面 ========== */
+        .english-section {
+            display: none;
+            min-height: 100vh;
+            background: url('bg-deer-compressed.jpg') center/cover no-repeat fixed;
+            color: white;
+            position: relative;
+        }
+
+        .english-section::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(40, 30, 20, 0.88);
+            z-index: 0;
+        }
+
+        .english-section.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .english-section > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .chat-header {
+            padding: 20px 40px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .chat-header h2 {
+            font-size: 20px;
+            font-weight: 600;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 30px 40px;
+            overflow-y: auto;
+            max-height: calc(100vh - 160px);
+        }
+
+        .chat-message {
+            display: flex;
+            margin-bottom: 20px;
+            align-items: flex-start;
+        }
+
+        .chat-message.user-message {
+            justify-content: flex-end;
+        }
+
+        .message-bubble {
+            max-width: 70%;
+            padding: 14px 18px;
+            border-radius: 18px;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .ai-message .message-bubble {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-bottom-left-radius: 4px;
+        }
+
+        .user-message .message-bubble {
+            background: rgba(224, 122, 95, 0.9);
+            border-bottom-right-radius: 4px;
+        }
+
+        .speak-btn {
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.6);
+            cursor: pointer;
+            font-size: 16px;
+            margin-left: 8px;
+            padding: 4px;
+        }
+
+        .speak-btn:hover { color: #e07a5f; }
+
+        .show-text-btn {
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.6);
+            cursor: pointer;
+            font-size: 16px;
+            margin-left: 8px;
+            padding: 4px;
+        }
+
+        .show-text-btn:hover { color: #e07a5f; }
+
+        .chat-input-area {
+            padding: 20px 40px;
+            border-top: 1px solid rgba(255, 255, 255, 0.15);
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .voice-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .voice-btn:hover { background: rgba(255, 255, 255, 0.2); }
+
+        .voice-btn.recording {
+            background: rgba(255, 68, 68, 0.9);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 12px 18px;
+            border-radius: 24px;
+            border: 1px solid #333;
+            background: #1a1a1a;
+            color: white;
+            font-size: 15px;
+        }
+
+        .chat-input:focus {
+            outline: none;
+            border-color: #e07a5f;
+        }
+
+        .chat-send-btn {
+            padding: 12px 24px;
+            border-radius: 24px;
+            background: #e07a5f;
+            color: white;
+            border: none;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .chat-send-btn:hover { background: #d4694e; }
+
+        .chat-send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .typing-indicator {
+            display: flex;
+            gap: 6px;
+            padding: 8px 0;
+        }
+
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background: #888;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            padding: 12px 24px;
+            border-radius: 8px;
+            color: white;
+            font-size: 14px;
+            z-index: 300;
+            opacity: 0;
+            transition: all 0.3s;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .toast.success { background: #4caf50; }
+        .toast.error { background: #ff4444; }
+
+        /* 响应式 */
+        @media (max-width: 1024px) {
+            .content-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 768px) {
+            .home-title { font-size: 42px; letter-spacing: 6px; }
+            .home-quote { font-size: 14px; }
+            .content-grid { grid-template-columns: 1fr; }
+            .page-section { padding: 40px 20px; }
+            .chat-messages, .chat-input-area { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ========== 主页 ========== -->
+    <section class="home-section" id="homeSection">
+        <div class="home-content">
+            <h1 class="home-title">黑狗天地</h1>
+            <p class="home-quote">莫为逐光，燃尽了自己，忘了为何出发。</p>
+            <div class="home-icons">
+                <a class="home-icon" onclick="showPage('materials')" title="资料心得">
+                    <i class="fas fa-pen"></i>
+                </a>
+                <a class="home-icon" onclick="showPage('ppt')" title="一键转PPT">
+                    <i class="fas fa-file-powerpoint"></i>
+                </a>
+                <a class="home-icon" onclick="showPage('english')" title="英语角">
+                    <i class="fas fa-microphone"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== 资料心得页面 ========== -->
+    <section class="page-section" id="materialsSection">
+        <div class="page-header">
+            <h2>📚 资料心得</h2>
+            <button class="back-btn" onclick="showPage('home')">
+                <i class="fas fa-arrow-left"></i> 返回
+            </button>
+        </div>
+        <div class="content-grid">
+            <div class="column" id="gaoyi">
+                <div class="column-header">
+                    <span class="column-icon">📖</span>
+                    <span class="column-title">我的备课</span>
+                    <span class="column-count" id="count-gaoyi-shijuan">0</span>
+                </div>
+                <div class="file-list-container">
+                    <ul class="file-list" id="list-gaoyi-shijuan"></ul>
+                </div>
+                <div class="empty-state" id="empty-gaoyi-shijuan">
+                    <div>📝</div>
+                    <p>暂无文件</p>
+                </div>
+            </div>
+            <div class="column" id="gaoer">
+                <div class="column-header">
+                    <span class="column-icon">📖</span>
+                    <span class="column-title">高二试卷</span>
+                    <span class="column-count" id="count-gaoer-shijuan">0</span>
+                </div>
+                <div class="file-list-container">
+                    <ul class="file-list" id="list-gaoer-shijuan"></ul>
+                </div>
+                <div class="empty-state" id="empty-gaoer-shijuan">
+                    <div>📝</div>
+                    <p>暂无文件</p>
+                </div>
+            </div>
+            <div class="column" id="gaosan">
+                <div class="column-header">
+                    <span class="column-icon">📖</span>
+                    <span class="column-title">高三试卷</span>
+                    <span class="column-count" id="count-gaosan-shijuan">0</span>
+                </div>
+                <div class="file-list-container">
+                    <ul class="file-list" id="list-gaosan-shijuan"></ul>
+                </div>
+                <div class="empty-state" id="empty-gaosan-shijuan">
+                    <div>📝</div>
+                    <p>暂无文件</p>
+                </div>
+            </div>
+            <div class="column" id="xinde">
+                <div class="column-header">
+                    <span class="column-icon">✍️</span>
+                    <span class="column-title">心得</span>
+                    <span class="column-count" id="count-xinde">0</span>
+                </div>
+                <div class="file-list-container">
+                    <ul class="file-list" id="list-xinde"></ul>
+                </div>
+                <div class="empty-state" id="empty-xinde">
+                    <div>✨</div>
+                    <p>暂无文件</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== 一键转PPT 页面 ========== -->
+    <section class="page-section" id="pptSection">
+        <div class="page-header">
+            <h2>📝 一键转 PPT</h2>
+            <button class="back-btn" onclick="showPage('home')">
+                <i class="fas fa-arrow-left"></i> 返回
+            </button>
+        </div>
+        <div id="w2p-root" style="max-width: 900px; margin: 0 auto;">
+            <style>
+                #w2p-root{--w2p-ink:#2c2622;--w2p-mute:#8b8178;--w2p-line:#e3d9c8;--w2p-bg:#faf6ee;--w2p-acc:#e07a5f;--w2p-leaf:#6b7a5a;font-family:inherit;color:var(--w2p-ink)}
+                #w2p-root .w2p-card{background:var(--w2p-bg);border:1px solid var(--w2p-line);border-radius:14px;padding:18px 20px;margin:18px 0}
+                #w2p-root .w2p-card h3{margin:0 0 4px;font-size:17px;color: var(--w2p-ink)}
+                #w2p-root .w2p-sub{margin:0 0 14px;font-size:13px;color:var(--w2p-mute)}
+                #w2p-root .w2p-btn{display:inline-block;border:0;border-radius:10px;padding:9px 18px;font-size:14px;cursor:pointer;background:var(--w2p-acc);color:#fff;text-decoration:none}
+                #w2p-root .w2p-btn[disabled]{opacity:.55;cursor:not-allowed}
+                #w2p-root .w2p-btn-ghost{background:transparent;color:var(--w2p-acc);border:1px solid var(--w2p-acc)}
+                #w2p-root .w2p-mask{position:fixed;inset:0;background:rgba(30,24,20,.45);display:none;align-items:center;justify-content:center;z-index:999;padding:16px}
+                #w2p-root .w2p-mask.on{display:flex}
+                #w2p-root .w2p-modal{background:#fff;border-radius:14px;max-width:560px;width:100%;max-height:88vh;overflow:auto;padding:20px}
+                #w2p-root .w2p-step{border-left:3px solid var(--w2p-leaf);padding-left:12px;margin:0 0 18px}
+                #w2p-root .w2p-step b{display:block;font-size:14px;margin-bottom:6px;color: var(--w2p-ink)}
+                #w2p-root .w2p-drop{border:1px dashed var(--w2p-line);border-radius:10px;padding:16px;text-align:center;font-size:13px;color:var(--w2p-mute);cursor:pointer}
+                #w2p-root .w2p-drop.has{color:var(--w2p-ink);border-color:var(--w2p-leaf)}
+                #w2p-root .w2p-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;margin-top:6px}
+                #w2p-root .w2p-thumb{position:relative;border:2px solid transparent;border-radius:8px;overflow:hidden;cursor:pointer;background:#eee;aspect-ratio:16/9}
+                #w2p-root .w2p-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+                #w2p-root .w2p-thumb.sel{border-color:var(--w2p-acc)}
+                #w2p-root .w2p-thumb.rand{display:flex;align-items:center;justify-content:center;font-size:12px;background:#efe7d8;color: var(--w2p-ink)}
+                #w2p-root .w2p-row{display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-top:6px}
+                #w2p-root .w2p-tip{font-size:12px;color:var(--w2p-acc);min-height:18px;margin-top:8px}
+                #w2p-root .w2p-list{list-style:none;margin:10px 0 0;padding:0}
+                #w2p-root .w2p-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--w2p-line)}
+                #w2p-root .w2p-item .cov{width:64px;height:36px;border-radius:6px;object-fit:cover;background:#eee;flex:0 0 auto}
+                #w2p-root .w2p-item .ttl{flex:1;min-width:0;font-size:14px}
+                #w2p-root .w2p-item .meta{font-size:12px;color:var(--w2p-mute)}
+                #w2p-root .w2p-item .st{font-size:12px;color:var(--w2p-leaf)}
+                #w2p-root .w2p-item .st.fail{color:#b4423a}
+                #w2p-root .w2p-empty{font-size:13px;color:var(--w2p-mute);padding:12px 0}
+                #w2p-root .w2p-off{font-size:13px;color:var(--w2p-mute);margin-left:8px}
+            </style>
+            <div class="w2p-card">
+                <h3>一键转 PPT</h3>
+                <p class="w2p-sub">上传 Word，挑一张背景图，点生成；成品在下面按条目列出，可直接下载。</p>
+                <button type="button" class="w2p-btn" id="w2p-open">打开转换面板</button>
+                <span id="w2p-off" class="w2p-off"></span>
+                <ul class="w2p-list" id="w2p-list"></ul>
+                <div class="w2p-empty" id="w2p-empty">还没有生成记录</div>
+            </div>
+            <div class="w2p-mask" id="w2p-mask">
+                <div class="w2p-modal">
+                    <div class="w2p-step">
+                        <b>第一步 选择 Word 文档</b>
+                        <div class="w2p-drop" id="w2p-drop">点击选择或把 .docx 文件拖进来</div>
+                        <input type="file" id="w2p-file" accept=".docx,.doc" hidden />
+                    </div>
+                    <div class="w2p-step">
+                        <b>第二步 选择背景图</b>
+                        <div class="w2p-grid" id="w2p-grid"></div>
+                        <div class="w2p-row">
+                            <label class="w2p-btn w2p-btn-ghost" style="cursor:pointer">自定义封面<input type="file" id="w2p-cover" accept="image/*" hidden /></label>
+                        </div>
+                    </div>
+                    <div class="w2p-step">
+                        <b>第三步 生成</b>
+                        <div class="w2p-row">
+                            <button type="button" class="w2p-btn-ghost w2p-btn" id="w2p-cancel">取消</button>
+                            <button type="button" class="w2p-btn" id="w2p-go">生成 PPT</button>
+                        </div>
+                        <div class="w2p-tip" id="w2p-tip"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== 英语角页面 ========== -->
+    <section class="english-section" id="englishSection">
+        <div class="chat-header">
+            <h2>🌍 英语角 - AI 口语练习</h2>
+            <button class="back-btn" onclick="showPage('home')">
+                <i class="fas fa-arrow-left"></i> 返回
+            </button>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+            <div class="chat-message ai-message">
+                <div class="message-bubble">Hello! I'm your AI English teacher. What would you like to practice today? You can talk about any topic, or I can suggest one for you! 🎯</div>
+            </div>
+        </div>
+        <div class="chat-input-area">
+            <button class="voice-btn" id="voiceBtn" onclick="toggleVoiceInput()" title="语音输入">🎤</button>
+            <!-- 隐藏文字输入和发送按钮，只保留语音 -->
+            <input type="text" class="chat-input" id="chatInput" placeholder="输入英语或中文，和 AI 老师对话..." onkeypress="if(event.key==='Enter') sendChatMessage()" style="display:none;">
+            <button class="chat-send-btn" onclick="sendChatMessage()" style="display:none;">发送</button>
+        </div>
+    </section>
+
+    <!-- ========== 上传按钮 ========== -->
+    <button class="upload-trigger-btn" onclick="openModal()" title="上传文件" id="uploadBtn" style="display:none;">D</button>
+
+    <!-- ========== 上传弹窗 ========== -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <h2 class="modal-title">上传文档</h2>
+            <div class="form-group">
+                <label>上传密码</label>
+                <input type="password" id="uploadPassword" placeholder="请输入上传密码" maxlength="20">
+            </div>
+            <div class="form-group">
+                <label>选择年级</label>
+                <select id="gradeSelect">
+                    <option value="">-- 请选择 --</option>
+                    <option value="高一">高一</option>
+                    <option value="高二">高二</option>
+                    <option value="高三">高三</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>选择类型</label>
+                <select id="typeSelect">
+                    <option value="">-- 请选择 --</option>
+                    <option value="试卷">试卷</option>
+                    <option value="心得">心得</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>选择文件</label>
+                <div class="add-file-btn disabled" id="addFileBtn" onclick="handleAddFileClick()">
+                    <div style="font-size: 28px; margin-bottom: 8px;">➕</div>
+                    <div id="addFileText">请先选择年级和类型</div>
+                    <div style="font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 6px;">支持 .docx, .doc 格式</div>
+                </div>
+                <input type="file" id="fileInput" accept=".docx,.doc" style="display: none;">
+            </div>
+            <div class="progress-container" id="progressContainer">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <p style="text-align: center; margin-top: 10px; color: rgba(255,255,255,0.5); font-size: 13px;" id="progressText">上传中...</p>
+            </div>
+            <div class="modal-buttons">
+                <button class="modal-btn btn-cancel" onclick="closeModal()">取消</button>
+                <button class="modal-btn btn-confirm" id="confirmBtn" onclick="confirmUpload()" disabled>确定上传</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== 密码弹窗 ========== -->
+    <div class="password-modal-overlay" id="passwordModalOverlay">
+        <div class="password-modal">
+            <h3 class="password-modal-title">🔒 请输入下载密码</h3>
+            <input type="password" class="password-input" id="passwordInput" placeholder="输入密码" maxlength="20">
+            <div class="modal-buttons">
+                <button class="modal-btn btn-cancel" onclick="closePasswordModal()">取消</button>
+                <button class="modal-btn btn-confirm" id="passwordConfirmBtn" onclick="confirmPassword()">确认</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== Toast ========== -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const API_BASE_URL = 'https://heigou-tiandi.onrender.com';
+
+        let files = [];
+        let selectedFile = null;
+        let currentPage = 'home';
+
+        // 页面切换
+        function showPage(page) {
+            currentPage = page;
+            document.getElementById('homeSection').style.display = page === 'home' ? 'flex' : 'none';
+            document.getElementById('materialsSection').classList.toggle('active', page === 'materials');
+            document.getElementById('pptSection').classList.toggle('active', page === 'ppt');
+            document.getElementById('englishSection').classList.toggle('active', page === 'english');
+            document.getElementById('uploadBtn').style.display = page === 'materials' ? 'flex' : 'none';
+
+            if (page === 'materials') {
+                init();
+            }
+            window.scrollTo(0, 0);
+        }
+
+        async function init() {
+            await loadFiles();
+            renderAllLists();
+        }
+
+        async function loadFiles() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/files`);
+                const data = await response.json();
+                if (data.success) {
+                    files = data.files;
+                }
+            } catch (error) {
+                console.error('加载失败:', error);
+                showToast('加载文件列表失败', 'error');
+            }
+        }
+
+        // 上传弹窗
+        function openModal() {
+            document.getElementById('modalOverlay').classList.add('show');
+            resetForm();
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('show');
+            resetForm();
+        }
+
+        function resetForm() {
+            document.getElementById('gradeSelect').value = '';
+            document.getElementById('typeSelect').value = '';
+            document.getElementById('fileInput').value = '';
+            selectedFile = null;
+            document.getElementById('addFileBtn').classList.add('disabled');
+            document.getElementById('addFileBtn').classList.remove('file-selected');
+            document.getElementById('addFileText').textContent = '请先选择年级和类型';
+            document.getElementById('confirmBtn').disabled = true;
+            document.getElementById('progressContainer').style.display = 'none';
+            document.getElementById('progressFill').style.width = '0%';
+        }
+
+        function checkCanUpload() {
+            const hasPassword = document.getElementById('uploadPassword').value.trim() !== '';
+            const hasGrade = document.getElementById('gradeSelect').value !== '';
+            const hasType = document.getElementById('typeSelect').value !== '';
+            const btn = document.getElementById('addFileBtn');
+
+            if (hasGrade && hasType) {
+                btn.classList.remove('disabled');
+                if (!selectedFile) document.getElementById('addFileText').textContent = '点击添加Word文档';
+            } else {
+                btn.classList.add('disabled');
+                document.getElementById('addFileText').textContent = '请先选择年级和类型';
+            }
+            document.getElementById('confirmBtn').disabled = !(hasPassword && hasGrade && hasType && selectedFile);
+        }
+
+        document.getElementById('uploadPassword').addEventListener('input', checkCanUpload);
+        document.getElementById('gradeSelect').addEventListener('change', checkCanUpload);
+        document.getElementById('typeSelect').addEventListener('change', checkCanUpload);
+
+        function handleAddFileClick() {
+            if (document.getElementById('addFileBtn').classList.contains('disabled')) {
+                showToast(!document.getElementById('gradeSelect').value ? '请先选择年级' : '请先选择类型', 'error');
+                return;
+            }
+            document.getElementById('fileInput').click();
+        }
+
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                selectedFile = file;
+                document.getElementById('addFileBtn').classList.remove('disabled');
+                document.getElementById('addFileBtn').classList.add('file-selected');
+                document.getElementById('addFileText').textContent = file.name;
+                checkCanUpload();
+            }
+        });
+
+        async function confirmUpload() {
+            if (!selectedFile) return;
+            if (!selectedFile.name.endsWith('.docx') && !selectedFile.name.endsWith('.doc')) {
+                showToast('请上传Word文档（.docx 或 .doc）', 'error');
+                return;
+            }
+
+            const uploadPassword = document.getElementById('uploadPassword').value.trim();
+            if (!uploadPassword) {
+                showToast('请输入上传密码', 'error');
+                return;
+            }
+
+            const confirmBtn = document.getElementById('confirmBtn');
+            confirmBtn.disabled = true;
+            confirmBtn.textContent = '上传中...';
+            document.getElementById('progressContainer').style.display = 'block';
+
+            try {
+                const formData = new FormData();
+                formData.append('file', selectedFile);
+                formData.append('grade', document.getElementById('gradeSelect').value);
+                formData.append('type', document.getElementById('typeSelect').value);
+                formData.append('password', uploadPassword);
+
+                const xhr = new XMLHttpRequest();
+
+                xhr.upload.addEventListener('progress', (e) => {
+                    if (e.lengthComputable) {
+                        const percent = Math.round((e.loaded / e.total) * 100);
+                        document.getElementById('progressFill').style.width = percent + '%';
+                        document.getElementById('progressText').textContent = `上传中... ${percent}%`;
+                    }
+                });
+
+                xhr.addEventListener('load', async () => {
+                    const data = JSON.parse(xhr.responseText);
+                    if (data.success) {
+                        showToast('上传成功！', 'success');
+                        await loadFiles();
+                        renderAllLists();
+                        setTimeout(closeModal, 500);
+                    } else {
+                        showToast('上传失败：' + data.error, 'error');
+                        confirmBtn.disabled = false;
+                        confirmBtn.textContent = '确定上传';
+                    }
+                });
+
+                xhr.addEventListener('error', () => {
+                    showToast('上传失败', 'error');
+                    confirmBtn.disabled = false;
+                    confirmBtn.textContent = '确定上传';
+                });
+
+                xhr.open('POST', `${API_BASE_URL}/api/upload`);
+                xhr.send(formData);
+
+            } catch (error) {
+                showToast('上传失败：' + error.message, 'error');
+                confirmBtn.disabled = false;
+                confirmBtn.textContent = '确定上传';
+            }
+        }
+
+        // 下载相关
+        function doDownload(url, filename) {
+            console.log('doDownload called with url:', url, 'filename:', filename);
+            
+            // URL 已经是编码过的，不要再次编码
+            const finalUrl = url;
+            
+            // 使用 form 提交下载
+            const form = document.createElement('form');
+            form.method = 'GET';
+            form.action = finalUrl;
+            form.style.display = 'none';
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
+            
+            showToast('开始下载...', 'success');
+        }
+
+        let pendingDownloadUrl = null;
+        let pendingDownloadFilename = null;
+
+        function openPasswordModal(url, filename) {
+            pendingDownloadUrl = url;
+            pendingDownloadFilename = filename;
+            document.getElementById('passwordModalOverlay').classList.add('show');
+            document.getElementById('passwordInput').value = '';
+            document.getElementById('passwordInput').focus();
+        }
+
+        function closePasswordModal() {
+            document.getElementById('passwordModalOverlay').classList.remove('show');
+            pendingDownloadUrl = null;
+            pendingDownloadFilename = null;
+        }
+
+        function confirmPassword() {
+            const inputPassword = document.getElementById('passwordInput').value.trim();
+            if (!inputPassword) {
+                showToast('请输入密码', 'error');
+                return;
+            }
+
+            fetch(`${API_BASE_URL}/api/download?key=${encodeURIComponent(pendingDownloadUrl)}&password=${encodeURIComponent(inputPassword)}`)
+                .then(response => response.json())
+                .then(data => {
+                    console.log('Download API response:', data);
+                    if (data.success) {
+                        // 先保存文件名，再关闭弹窗（关闭弹窗会清空变量）
+                        const filename = pendingDownloadFilename;
+                        closePasswordModal();
+                        if (filename) {
+                            console.log('Calling doDownload with url:', data.url, 'filename:', filename);
+                            doDownload(data.url, filename);
+                        } else {
+                            console.log('No pendingDownloadFilename');
+                        }
+                    } else {
+                        showToast('密码错误', 'error');
+                        document.getElementById('passwordInput').value = '';
+                        document.getElementById('passwordInput').focus();
+                    }
+                })
+                .catch(error => {
+                    showToast('验证失败', 'error');
+                    console.error('Password verification failed:', error);
+                });
+        }
+
+        document.getElementById('passwordInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') confirmPassword();
+        });
+
+        document.getElementById('passwordModalOverlay').addEventListener('click', function(e) {
+            if (e.target === document.getElementById('passwordModalOverlay')) closePasswordModal();
+        });
+
+        function removeExtension(filename) {
+            const lastDotIndex = filename.lastIndexOf('.');
+            if (lastDotIndex > 0) return filename.substring(0, lastDotIndex);
+            return filename;
+        }
+
+        const fileInfoMap = new Map();
+
+        function handleFileClick(fileKey) {
+            const fileInfo = fileInfoMap.get(fileKey);
+            if (!fileInfo) return;
+
+            if (fileInfo.isXinde) {
+                openPasswordModal(fileInfo.key, fileInfo.name);
+            } else {
+                doDownload(fileInfo.url, fileInfo.name);
+            }
+        }
+
+        function renderAllLists() {
+            const categories = [
+                { key: 'gaoyi-shijuan', title: '高一试卷' },
+                { key: 'gaoer-shijuan', title: '高二试卷' },
+                { key: 'gaosan-shijuan', title: '高三试卷' },
+                { key: 'xinde', title: '心得' }
+            ];
+
+            categories.forEach(cat => {
+                const listEl = document.getElementById(`list-${cat.key}`);
+                const emptyEl = document.getElementById(`empty-${cat.key}`);
+                const countEl = document.getElementById(`count-${cat.key}`);
+
+                if (listEl && emptyEl && countEl) {
+                    const catFiles = files.filter(f => f.category === cat.key);
+                    countEl.textContent = catFiles.length;
+
+                    if (catFiles.length === 0) {
+                        listEl.innerHTML = '';
+                        emptyEl.style.display = 'block';
+                    } else {
+                        emptyEl.style.display = 'none';
+                        const isXinde = cat.key === 'xinde';
+                        listEl.innerHTML = '';
+
+                        catFiles.forEach(file => {
+                            fileInfoMap.delete(file.cosKey);
+                        });
+
+                        catFiles.forEach(file => {
+                            const displayName = removeExtension(file.name);
+                            fileInfoMap.set(file.cosKey, {
+                                url: file.cosUrl,
+                                key: file.cosKey,
+                                name: file.name,
+                                isXinde: isXinde
+                            });
+
+                            const li = document.createElement('li');
+                            li.className = 'file-item';
+                            li.innerHTML = `
+                                <button class="delete-btn" data-key="${file.cosKey}">×</button>
+                                <div class="file-name">${escapeHtml(displayName)}</div>
+                                <div class="file-meta">${file.size} · ${file.date}</div>
+                            `;
+
+                            const fileKey = file.cosKey;
+                            li.querySelector('.file-name').addEventListener('click', () => handleFileClick(fileKey));
+                            li.querySelector('.delete-btn').addEventListener('click', (e) => {
+                                e.stopPropagation();
+                                deleteFile(fileKey, file.name);
+                            });
+
+                            listEl.appendChild(li);
+                        });
+                    }
+                }
+            });
+        }
+
+        async function deleteFile(key, name) {
+            const password = prompt('请输入删除密码：');
+            if (!password) return;
+            if (!confirm(`确定要删除文件 "${name}" 吗？`)) return;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/delete?key=${encodeURIComponent(key)}&password=${encodeURIComponent(password)}`, {
+                    method: 'DELETE'
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    showToast('删除成功！', 'success');
+                    await loadFiles();
+                    renderAllLists();
+                } else {
+                    showToast('删除失败：' + data.error, 'error');
+                }
+            } catch (error) {
+                showToast('删除失败：' + error.message, 'error');
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function showToast(message, type) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast ${type}`;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // ========== 英语角 ==========
+        const chatMessages = document.getElementById('chatMessages');
+        const chatInput = document.getElementById('chatInput');
+        let chatHistory = [];
+        let isChatting = false;
+
+        function addMessage(text, isUser) {
+            const div = document.createElement('div');
+            div.className = `chat-message ${isUser ? 'user-message' : 'ai-message'}`;
+
+            if (isUser) {
+                // 用户消息直接显示
+                div.innerHTML = `<div class="message-bubble">${escapeHtml(text)}</div>`;
+            } else {
+                // AI 消息默认隐藏文字，只显示语音按钮和"显示文字"按钮
+                const messageId = 'msg-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9);
+                div.innerHTML = `
+                    <div class="message-bubble" id="${messageId}" style="display:none;">${escapeHtml(text)}</div>
+                    <button class="speak-btn" onclick="speakText('${escapeHtml(text).replace(/'/g, "\\'")}')" title="朗读">🔊</button>
+                    <button class="show-text-btn" onclick="document.getElementById('${messageId}').style.display='block';this.style.display='none';" title="显示文字">👁️</button>
+                `;
+            }
+
+            chatMessages.appendChild(div);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            if (!isUser) speakText(text);
+        }
+
+        function addTypingIndicator() {
+            const div = document.createElement('div');
+            div.className = 'chat-message ai-message typing-message';
+            div.innerHTML = `
+                <div class="message-bubble">
+                    <div class="typing-indicator"><span></span><span></span><span></span></div>
+                </div>
+            `;
+            chatMessages.appendChild(div);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            return div;
+        }
+
+        async function sendChatMessage() {
+            const message = chatInput.value.trim();
+            if (!message || isChatting) return;
+
+            addMessage(message, true);
+            chatInput.value = '';
+            chatHistory.push({ role: 'user', content: message });
+
+            isChatting = true;
+            const typingIndicator = addTypingIndicator();
+            const sendBtn = document.querySelector('.chat-send-btn');
+            sendBtn.disabled = true;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/chat`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        message,
+                        history: chatHistory.slice(-10)
+                    })
+                });
+
+                typingIndicator.remove();
+                const data = await response.json();
+
+                if (data.success) {
+                    addMessage(data.reply, false);
+                    chatHistory.push({ role: 'assistant', content: data.reply });
+                } else {
+                    addMessage('抱歉，我暂时无法回答。请稍后再试。', false);
+                }
+            } catch (error) {
+                typingIndicator.remove();
+                addMessage('网络异常，请检查连接后重试。', false);
+                console.error('Chat error:', error);
+            } finally {
+                isChatting = false;
+                sendBtn.disabled = false;
+                chatInput.focus();
+            }
+        }
+
+        // 语音播放
+        function speakText(text) {
+            if (!window.speechSynthesis) return;
+            window.speechSynthesis.cancel();
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US';
+            utterance.rate = 0.9;
+            utterance.pitch = 1;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // 语音输入
+        let recognition = null;
+        let isRecording = false;
+        let finalTranscript = '';
+
+        function initVoiceInput() {
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                document.getElementById('voiceBtn').style.display = 'none';
+                showToast('您的浏览器不支持语音输入，请手动输入文字', 'error');
+                return;
+            }
+
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            // 强制英文识别（口语练习）
+            recognition.lang = 'en-US';
+            recognition.continuous = true;
+            recognition.interimResults = true;
+            // iPad Safari 需要设置 maxAlternatives 来获取更准确的结果
+            recognition.maxAlternatives = 1;
+
+            recognition.onstart = () => {
+                isRecording = true;
+                finalTranscript = '';
+                document.getElementById('voiceBtn').classList.add('recording');
+                document.getElementById('chatInput').placeholder = '🎤 Listening... (tap mic to send)';
+                document.getElementById('chatInput').value = '';
+            };
+
+            recognition.onend = () => {
+                isRecording = false;
+                document.getElementById('voiceBtn').classList.remove('recording');
+                document.getElementById('chatInput').placeholder = 'Type or speak English...';
+            };
+
+            recognition.onresult = (event) => {
+                let interimTranscript = '';
+                
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    const transcript = event.results[i][0].transcript;
+                    // 检测是否是中文（简单检测中文字符）
+                    const hasChinese = /[\u4e00-\u9fa5]/.test(transcript);
+                    
+                    if (hasChinese) {
+                        // 如果识别出中文，可能是语言设置没生效，提示用户
+                        showToast('Please speak English', 'error');
+                        document.getElementById('chatInput').placeholder = 'Please speak English...';
+                        return;
+                    }
+                    
+                    if (event.results[i].isFinal) {
+                        finalTranscript += transcript;
+                    } else {
+                        interimTranscript += transcript;
+                    }
+                }
+                
+                // 显示识别中的文字，让小孩看到识别到了什么
+                document.getElementById('chatInput').value = finalTranscript + interimTranscript;
+            };
+
+            recognition.onerror = (event) => {
+                console.error('语音识别错误:', event.error);
+                
+                if (event.error === 'not-allowed') {
+                    showToast('请允许使用麦克风权限', 'error');
+                    isRecording = false;
+                    document.getElementById('voiceBtn').classList.remove('recording');
+                } else if (event.error === 'no-speech') {
+                    // 没检测到语音，只是提示，不停止录音
+                    showToast('没有检测到语音，请靠近麦克风说话', 'error');
+                } else if (event.error === 'network') {
+                    showToast('网络错误，请检查网络后重试', 'error');
+                    isRecording = false;
+                    document.getElementById('voiceBtn').classList.remove('recording');
+                } else {
+                    showToast('语音识别出错: ' + event.error, 'error');
+                    isRecording = false;
+                    document.getElementById('voiceBtn').classList.remove('recording');
+                }
+            };
+        }
+
+        function toggleVoiceInput() {
+            if (!recognition) initVoiceInput();
+
+            if (isRecording) {
+                // 停止录音
+                recognition.stop();
+                
+                // 等待语音识别完成，然后自动发送
+                setTimeout(() => {
+                    const text = document.getElementById('chatInput').value.trim();
+                    if (text) {
+                        sendChatMessage();
+                        // 发送后清空输入框
+                        document.getElementById('chatInput').value = '';
+                        finalTranscript = '';
+                    } else {
+                        showToast('没有识别到语音，请重试', 'error');
+                    }
+                }, 500); // 给语音识别一点时间完成
+            } else {
+                navigator.mediaDevices.getUserMedia({ audio: true })
+                    .then(() => {
+                        recognition.start();
+                        showToast('🎤 请说英语，说完后再次点击麦克风发送', 'success');
+                    })
+                    .catch(() => showToast('Please allow microphone access', 'error'));
+            }
+        }
+
+        initVoiceInput();
+
+        // 弹窗点击外部关闭
+        document.getElementById('modalOverlay').addEventListener('click', function(e) {
+            if (e.target === document.getElementById('modalOverlay')) closeModal();
+        });
+
+        // ========== 一键转 PPT 模块 ==========
+        (function () {
+            // ===== 配置：后端服务地址 =====
+            // 部署后改成你的 Render 地址，例如：'https://heigou-api.onrender.com'
+            var API_BASE = 'https://heigou-tiandi-api.onrender.com';
+            // ==============================
+
+            var $ = function (id) { return document.getElementById(id); };
+            var mask = $('w2p-mask'), drop = $('w2p-drop'), fileIn = $('w2p-file');
+            var coverIn = $('w2p-cover'), grid = $('w2p-grid'), tip = $('w2p-tip');
+            var goBtn = $('w2p-go'), list = $('w2p-list'), empty = $('w2p-empty');
+            var picked = { file: null, cover: null, coverName: '', coverUrl: '' };
+            var timer = null;
+
+            if (!API_BASE) {
+                $('w2p-off').textContent = '（未配置服务地址）';
+                $('w2p-open').disabled = true;
+            }
+
+            function api(path) { return API_BASE.replace(/\/$/, '') + path; }
+            function say(msg, bad) { tip.textContent = msg || ''; tip.style.color = bad ? '#b4423a' : ''; }
+            function size(b) { return b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
+
+            $('w2p-open').onclick = function () { mask.classList.add('on'); loadCovers(); refresh(); };
+            $('w2p-cancel').onclick = function () { mask.classList.remove('on'); };
+            mask.onclick = function (e) { if (e.target === mask) mask.classList.remove('on'); };
+
+            drop.onclick = function () { fileIn.click(); };
+            drop.ondragover = function (e) { e.preventDefault(); };
+            drop.ondrop = function (e) {
+                e.preventDefault();
+                if (e.dataTransfer.files.length) setFile(e.dataTransfer.files[0]);
+            };
+            fileIn.onchange = function () { if (fileIn.files.length) setFile(fileIn.files[0]); };
+            function setFile(f) {
+                if (!/\.(docx|doc)$/i.test(f.name)) { say('只能选 Word 文档', true); return; }
+                picked.file = f;
+                drop.textContent = f.name + '　' + size(f.size);
+                drop.classList.add('has');
+                say('');
+            }
+
+            coverIn.onchange = function () {
+                if (!coverIn.files.length) return;
+                picked.cover = coverIn.files[0];
+                picked.coverUrl = '';
+                markThumb('');
+                say('本次使用自定义封面：' + coverIn.files[0].name);
+            };
+
+            function renderThumbs(items) {
+                grid.innerHTML = '';
+                var rand = document.createElement('div');
+                rand.className = 'w2p-thumb rand sel';
+                rand.textContent = '随机';
+                rand.dataset.name = '';
+                rand.onclick = function () { picked.coverUrl = ''; picked.cover = null; coverIn.value = ''; markThumb(''); };
+                grid.appendChild(rand);
+                items.forEach(function (it) {
+                    var d = document.createElement('div');
+                    d.className = 'w2p-thumb';
+                    d.dataset.name = it.name || it.url;
+                    var img = document.createElement('img');
+                    img.src = it.url; img.alt = it.name || '';
+                    d.appendChild(img);
+                    d.onclick = function () {
+                        picked.coverUrl = it.url; picked.cover = null; coverIn.value = '';
+                        markThumb(d.dataset.name);
+                    };
+                    grid.appendChild(d);
+                });
+            }
+            function markThumb(name) {
+                Array.prototype.forEach.call(grid.children, function (el) {
+                    el.classList.toggle('sel', (el.dataset.name || '') === (name || ''));
+                });
+            }
+            function loadCovers() {
+                fetch(api('/api/covers'))
+                    .then(function (r) { return r.json(); })
+                    .then(function (d) { renderThumbs(d.covers || []); })
+                    .catch(function () { renderThumbs([]); });
+            }
+
+            goBtn.onclick = function () {
+                if (!picked.file) { say('请先选择 Word 文档', true); return; }
+                var fd = new FormData();
+                fd.append('file', picked.file);
+                if (picked.cover) fd.append('cover', picked.cover);
+                else if (picked.coverUrl) fd.append('cover_url', picked.coverUrl);
+                goBtn.disabled = true;
+                say('提交中 ...');
+                fetch(api('/api/jobs'), { method: 'POST', body: fd })
+                    .then(function (r) { return r.json(); })
+                    .then(function (d) {
+                        if (d.job_id) { say('已排队，正在生成 ...'); startPoll(d.job_id); }
+                        else { say(d.msg || d.error || '提交失败', true); goBtn.disabled = false; }
+                    })
+                    .catch(function () { say('提交失败，检查服务地址与跨域设置', true); goBtn.disabled = false; });
+            };
+
+            function startPoll(id) {
+                stopPoll();
+                timer = setInterval(function () {
+                    fetch(api('/api/jobs/' + encodeURIComponent(id)))
+                        .then(function (r) { return r.json(); })
+                        .then(function (d) {
+                            var map = { queued: '排队中 ...', running: '正在生成 ...' };
+                            if (map[d.status]) { say(map[d.status]); return; }
+                            goBtn.disabled = false;
+                            stopPoll();
+                            if (d.status === 'done') {
+                                say('已生成，可在下方下载');
+                                picked.file = null; picked.cover = null; picked.coverUrl = '';
+                                fileIn.value = ''; coverIn.value = '';
+                                drop.textContent = '点击选择或把 .docx 文件拖进来';
+                                drop.classList.remove('has');
+                                refresh();
+                            } else {
+                                say(d.msg || '生成失败', true);
+                            }
+                        })
+                        .catch(function () { stopPoll(); goBtn.disabled = false; say('状态查询失败', true); });
+                }, 2000);
+            }
+            function stopPoll() { if (timer) { clearInterval(timer); timer = null; } }
+
+            function refresh() {
+                if (!API_BASE) return;
+                fetch(api('/api/jobs'))
+                    .then(function (r) { return r.json(); })
+                    .then(function (d) { renderList(d.jobs || []); })
+                    .catch(function () { empty.textContent = '暂时读不到生成记录'; });
+            }
+            function renderList(jobs) {
+                list.innerHTML = '';
+                empty.style.display = jobs.length ? 'none' : 'block';
+                empty.textContent = '还没有生成记录';
+                jobs.forEach(function (j) {
+                    var li = document.createElement('li');
+                    li.className = 'w2p-item';
+                    var cov = document.createElement('img');
+                    cov.className = 'cov';
+                    cov.src = j.cover || ''; cov.alt = '';
+                    if (!j.cover) cov.style.visibility = 'hidden';
+                    var box = document.createElement('div');
+                    box.className = 'ttl';
+                    var t = document.createElement('div');
+                    t.textContent = j.title || '未命名课件';
+                    box.appendChild(t);
+                    var m = document.createElement('div');
+                    m.className = 'meta';
+                    m.textContent = (j.time || '') + (j.size ? '　' + size(j.size) : '');
+                    box.appendChild(m);
+                    li.appendChild(cov); li.appendChild(box);
+                    if (j.status && j.status !== 'done') {
+                        var st = document.createElement('span');
+                        st.className = 'st' + (j.status === 'failed' ? ' fail' : '');
+                        st.textContent = j.status === 'failed' ? (j.msg || '失败') : '生成中';
+                        li.appendChild(st);
+                    }
+                    if (j.file) {
+                        var a = document.createElement('a');
+                        a.className = 'w2p-btn';
+                        a.href = api('/download/' + encodeURIComponent(j.file));
+                        a.textContent = '下载';
+                        li.appendChild(a);
+                    }
+                    list.appendChild(li);
+                });
+            }
+
+            refresh();
+        })();
+
+        // 注册 Service Worker（PWA）- 临时禁用，解决缓存问题
+        // if ('serviceWorker' in navigator) {
+        //     navigator.serviceWorker.register('sw.js')
+        //         .then((reg) => console.log('SW registered:', reg.scope))
+        //         .catch((err) => console.log('SW registration failed:', err));
+        // }
+    </script>
+</body>
+</html>

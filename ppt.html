@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PPT 课件库 · Black Dog World.</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #000; color: #fff;
+    font-family: "Helvetica Neue", Helvetica, Arial, "PingFang SC", sans-serif;
+    min-height: 100vh; -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 48px 20px 80px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 36px; }
+  .topbar h1 { font-size: 24px; font-weight: 600; letter-spacing: 1px; }
+  .back { font-size: 14px; text-decoration: none; color: #fff; border: 1px solid #444; border-radius: 6px; padding: 7px 14px; transition: background .2s; }
+  .back:hover { background: #fff; color: #000; }
+  .sub { font-size: 13px; color: #888; margin-bottom: 18px; }
+
+  .list { list-style: none; }
+  .item {
+    display: flex; align-items: center; gap: 14px;
+    border: 1px solid #2a2a2a; border-radius: 12px; padding: 16px 18px; margin-bottom: 12px;
+    transition: border-color .2s;
+  }
+  .item:hover { border-color: #666; }
+  .item .icon {
+    width: 44px; height: 44px; border: 1.5px solid #fff; border-radius: 8px; flex: 0 0 auto;
+    display: flex; align-items: center; justify-content: center; font-size: 18px;
+  }
+  .item .ttl { flex: 1; min-width: 0; }
+  .item .name { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .item .meta { font-size: 12px; color: #777; margin-top: 4px; }
+  .item .btn {
+    border: 1px solid #fff; background: #fff; color: #000; border-radius: 8px;
+    padding: 7px 16px; font-size: 13px; text-decoration: none; flex: 0 0 auto;
+  }
+  .empty { font-size: 13px; color: #666; padding: 30px 0; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <h1>PPT 课件库</h1>
+    <a class="back" href="./">← 主页</a>
+  </div>
+  <p class="sub">这里列出所有已生成的 PPT，文件持久保存在腾讯云对象存储，点击即可下载。</p>
+  <ul class="list" id="ppt-list"></ul>
+  <div class="empty" id="ppt-empty">加载中 ...</div>
+</div>
+
+<script>
+(function () {
+    var API_BASE = 'https://heigou-tiandi-api.onrender.com';
+    function api(path) { return API_BASE.replace(/\/$/, '') + path; }
+    function size(b) { return b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
+
+    var list = document.getElementById('ppt-list');
+    var empty = document.getElementById('ppt-empty');
+
+    function load() {
+        fetch(api('/api/jobs'))
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+                var jobs = (d.jobs || []).filter(function (j) { return j.status === 'done' && j.file; });
+                list.innerHTML = '';
+                empty.style.display = jobs.length ? 'none' : 'block';
+                empty.textContent = '还没有生成过 PPT，去「工具」页面试试';
+                jobs.forEach(function (j) {
+                    var li = document.createElement('li');
+                    li.className = 'item';
+
+                    var icon = document.createElement('div');
+                    icon.className = 'icon';
+                    icon.textContent = 'P';
+                    li.appendChild(icon);
+
+                    var box = document.createElement('div');
+                    box.className = 'ttl';
+                    var name = document.createElement('div');
+                    name.className = 'name';
+                    name.textContent = (j.title || '未命名课件') + '.pptx';
+                    box.appendChild(name);
+                    var meta = document.createElement('div');
+                    meta.className = 'meta';
+                    meta.textContent = (j.time || '') + (j.size ? '　' + size(j.size) : '');
+                    box.appendChild(meta);
+                    li.appendChild(box);
+
+                    var a = document.createElement('a');
+                    a.className = 'btn';
+                    a.href = api('/download/' + encodeURIComponent(j.file));
+                    a.textContent = '下载';
+                    li.appendChild(a);
+
+                    list.appendChild(li);
+                });
+            })
+            .catch(function () {
+                empty.textContent = '暂时连不上服务 (免费实例可能在唤醒中)，请过几秒刷新';
+            });
+    }
+    load();
+})();
+</script>
+</body>
+</html>

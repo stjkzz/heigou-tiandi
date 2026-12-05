@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>一键转 PPT · Black Dog World.</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #000; color: #fff;
+    font-family: "Helvetica Neue", Helvetica, Arial, "PingFang SC", sans-serif;
+    min-height: 100vh; -webkit-font-smoothing: antialiased;
+  }
+  a { color: #fff; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 48px 20px 80px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 36px; }
+  .topbar h1 { font-size: 24px; font-weight: 600; letter-spacing: 1px; }
+  .back { font-size: 14px; text-decoration: none; border: 1px solid #444; border-radius: 6px; padding: 7px 14px; transition: background .2s; }
+  .back:hover { background: #fff; color: #000; }
+
+  .card { border: 1px solid #333; border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+  .card h3 { font-size: 15px; margin-bottom: 12px; color: #ddd; font-weight: 600; }
+  .sub { font-size: 13px; color: #888; margin-bottom: 14px; }
+
+  .drop {
+    border: 1px dashed #555; border-radius: 10px; padding: 26px 16px;
+    text-align: center; font-size: 14px; color: #888; cursor: pointer; transition: border-color .2s;
+  }
+  .drop:hover { border-color: #999; }
+  .drop.has { color: #fff; border-color: #fff; border-style: solid; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
+  .thumb { position: relative; border: 2px solid transparent; border-radius: 8px; overflow: hidden; cursor: pointer; background: #1a1a1a; aspect-ratio: 16/9; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb.sel { border-color: #fff; }
+  .thumb.rand { display: flex; align-items: center; justify-content: center; font-size: 13px; color: #ccc; }
+
+  .btn {
+    display: inline-block; border: 1px solid #fff; background: #fff; color: #000;
+    border-radius: 8px; padding: 10px 22px; font-size: 14px; cursor: pointer; text-decoration: none;
+    transition: opacity .2s;
+  }
+  .btn[disabled] { opacity: .45; cursor: not-allowed; }
+  .btn.ghost { background: transparent; color: #fff; }
+  .btn.ghost:hover { background: #222; }
+  .row { display: flex; gap: 10px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
+
+  .tip { font-size: 13px; color: #8f8; min-height: 20px; margin-top: 12px; }
+  .tip.bad { color: #ff7b72; }
+
+  .list { list-style: none; }
+  .item { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #222; }
+  .item .ttl { flex: 1; min-width: 0; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .item .meta { font-size: 12px; color: #777; margin-top: 3px; }
+  .item .st { font-size: 12px; color: #aaa; }
+  .item .st.fail { color: #ff7b72; }
+  .item .btn { padding: 6px 14px; font-size: 13px; }
+  .empty { font-size: 13px; color: #666; padding: 16px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <h1>一键转 PPT</h1>
+    <a class="back" href="./">← 主页</a>
+  </div>
+
+  <div class="card">
+    <h3>第一步 · 选择 Word 文档</h3>
+    <div class="drop" id="w2p-drop">点击选择或把 .docx 文件拖进来</div>
+    <input type="file" id="w2p-file" accept=".docx,.doc" hidden />
+  </div>
+
+  <div class="card">
+    <h3>第二步 · 选择封面背景</h3>
+    <p class="sub">不选则随机抽一张；也可以上传自己的封面图。</p>
+    <div class="grid" id="w2p-grid"></div>
+    <div class="row">
+      <label class="btn ghost" style="cursor:pointer">自定义封面<input type="file" id="w2p-cover" accept="image/*" hidden /></label>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>第三步 · 生成</h3>
+    <div class="row">
+      <button type="button" class="btn" id="w2p-go">生成 PPT</button>
+    </div>
+    <div class="tip" id="w2p-tip"></div>
+  </div>
+
+  <div class="card">
+    <h3>最近生成</h3>
+    <ul class="list" id="w2p-list"></ul>
+    <div class="empty" id="w2p-empty">还没有生成记录</div>
+  </div>
+</div>
+
+<script>
+(function () {
+    // ===== 后端服务地址 =====
+    var API_BASE = 'https://heigou-tiandi-api.onrender.com';
+    // ======================
+
+    var $ = function (id) { return document.getElementById(id); };
+    var drop = $('w2p-drop'), fileIn = $('w2p-file');
+    var coverIn = $('w2p-cover'), grid = $('w2p-grid'), tip = $('w2p-tip');
+    var goBtn = $('w2p-go'), list = $('w2p-list'), empty = $('w2p-empty');
+    var picked = { file: null, cover: null, coverUrl: '' };
+    var timer = null;
+
+    function api(path) { return API_BASE.replace(/\/$/, '') + path; }
+    function say(msg, bad) { tip.textContent = msg || ''; tip.className = bad ? 'tip bad' : 'tip'; }
+    function size(b) { return b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
+
+    // ---- 文件选择 ----
+    drop.onclick = function () { fileIn.click(); };
+    drop.ondragover = function (e) { e.preventDefault(); };
+    drop.ondrop = function (e) {
+        e.preventDefault();
+        if (e.dataTransfer.files.length) setFile(e.dataTransfer.files[0]);
+    };
+    fileIn.onchange = function () { if (fileIn.files.length) setFile(fileIn.files[0]); };
+    function setFile(f) {
+        if (!/\.(docx|doc)$/i.test(f.name)) { say('只能选 Word 文档', true); return; }
+        picked.file = f;
+        drop.textContent = f.name + '　' + size(f.size);
+        drop.classList.add('has');
+        say('');
+    }
+
+    // ---- 封面选择 ----
+    coverIn.onchange = function () {
+        if (!coverIn.files.length) return;
+        picked.cover = coverIn.files[0];
+        picked.coverUrl = '';
+        markThumb('');
+        say('本次使用自定义封面：' + coverIn.files[0].name);
+    };
+    function renderThumbs(items) {
+        grid.innerHTML = '';
+        var rand = document.createElement('div');
+        rand.className = 'thumb rand sel';
+        rand.textContent = '随机';
+        rand.dataset.name = '';
+        rand.onclick = function () { picked.coverUrl = ''; picked.cover = null; coverIn.value = ''; markThumb(''); };
+        grid.appendChild(rand);
+        items.forEach(function (it) {
+            var d = document.createElement('div');
+            d.className = 'thumb';
+            d.dataset.name = it.name || it.url;
+            var img = document.createElement('img');
+            img.src = api(it.url); img.alt = it.name || '';
+            d.appendChild(img);
+            d.onclick = function () {
+                picked.coverUrl = it.url; picked.cover = null; coverIn.value = '';
+                markThumb(d.dataset.name);
+            };
+            grid.appendChild(d);
+        });
+    }
+    function markThumb(name) {
+        Array.prototype.forEach.call(grid.children, function (el) {
+            el.classList.toggle('sel', (el.dataset.name || '') === (name || ''));
+        });
+    }
+    function loadCovers() {
+        fetch(api('/api/covers'))
+            .then(function (r) { return r.json(); })
+            .then(function (d) { renderThumbs(d.covers || []); })
+            .catch(function () { renderThumbs([]); });
+    }
+
+    // ---- 提交 (带预热 + 自动重试, 真实错误可见) ----
+    function parseResp(r) {
+        return r.text().then(function (t) {
+            var d = null;
+            try { d = JSON.parse(t); } catch (e) { /* 网关错误页等非 JSON */ }
+            if (!r.ok) {
+                var detail = (d && (d.detail || d.msg)) || t.slice(0, 60) || r.statusText;
+                throw new Error('HTTP ' + r.status + ' ' + detail);
+            }
+            if (!d) throw new Error('服务返回了非 JSON 内容(可能在重启中)');
+            return d;
+        });
+    }
+    function postJob(fd, attempt) {
+        say(attempt > 1 ? '服务可能在唤醒中，正在重试 (' + attempt + '/3) ...' : '提交中 ...');
+        return fetch(api('/api/jobs'), { method: 'POST', body: fd })
+            .then(parseResp)
+            .catch(function (e) {
+                if (attempt < 3) {
+                    return new Promise(function (res) { setTimeout(res, 6000); })
+                        .then(function () { return postJob(fd, attempt + 1); });
+                }
+                throw e;
+            });
+    }
+
+    goBtn.onclick = function () {
+        if (!picked.file) { say('请先选择 Word 文档', true); return; }
+        var fd = new FormData();
+        fd.append('file', picked.file);
+        if (picked.cover) fd.append('cover', picked.cover);
+        else if (picked.coverUrl) fd.append('cover_url', picked.coverUrl);
+        goBtn.disabled = true;
+        say('正在连接服务 (首次可能需唤醒十几秒) ...');
+        // 先打一发 /health 唤醒休眠的免费实例, 再正式提交
+        fetch(api('/health'), { cache: 'no-store' })
+            .catch(function () { })
+            .finally(function () {
+                postJob(fd, 1)
+                    .then(function (d) {
+                        if (d.job_id) { say('已排队，正在生成 ...'); startPoll(d.job_id); }
+                        else { say(d.msg || d.error || '提交失败', true); goBtn.disabled = false; }
+                    })
+                    .catch(function (e) {
+                        say('提交失败: ' + (e.message || '网络错误'), true);
+                        goBtn.disabled = false;
+                    });
+            });
+    };
+
+    // ---- 轮询 (带超时上限, 容忍偶发抖动) ----
+    var POLL_MAX = 150;   // 150 x 2s = 5 分钟上限
+    function startPoll(id) {
+        stopPoll();
+        var n = 0, errs = 0;
+        timer = setInterval(function () {
+            if (++n > POLL_MAX) {
+                stopPoll(); goBtn.disabled = false;
+                say('等待超时，请稍后在下方列表刷新查看', true);
+                refresh();
+                return;
+            }
+            fetch(api('/api/jobs/' + encodeURIComponent(id)))
+                .then(function (r) { return r.json(); })
+                .then(function (d) {
+                    errs = 0;
+                    var map = { queued: '排队中 ...', running: '正在生成 ...' };
+                    if (map[d.status]) { say(map[d.status]); return; }
+                    goBtn.disabled = false;
+                    stopPoll();
+                    if (d.status === 'done') {
+                        say('已生成，可在下方下载 ✅');
+                        picked.file = null; picked.cover = null; picked.coverUrl = '';
+                        fileIn.value = ''; coverIn.value = '';
+                        drop.textContent = '点击选择或把 .docx 文件拖进来';
+                        drop.classList.remove('has');
+                        refresh();
+                    } else {
+                        say(d.msg || '生成失败', true);
+                    }
+                })
+                .catch(function () {
+                    if (++errs >= 5) {
+                        stopPoll(); goBtn.disabled = false;
+                        say('状态查询失败 (服务可能重启了)，请稍后刷新列表确认', true);
+                        refresh();
+                    }
+                });
+        }, 2000);
+    }
+    function stopPoll() { if (timer) { clearInterval(timer); timer = null; } }
+
+    // ---- 生成记录 ----
+    function refresh() {
+        fetch(api('/api/jobs'))
+            .then(function (r) { return r.json(); })
+            .then(function (d) { renderList(d.jobs || []); })
+            .catch(function () { empty.textContent = '暂时读不到生成记录 (服务可能在唤醒中)'; });
+    }
+    function renderList(jobs) {
+        list.innerHTML = '';
+        empty.style.display = jobs.length ? 'none' : 'block';
+        jobs.forEach(function (j) {
+            var li = document.createElement('li');
+            li.className = 'item';
+            var box = document.createElement('div');
+            box.className = 'ttl';
+            var t = document.createElement('div');
+            t.textContent = j.title || '未命名课件';
+            box.appendChild(t);
+            var m = document.createElement('div');
+            m.className = 'meta';
+            m.textContent = (j.time || '') + (j.size ? '　' + size(j.size) : '');
+            box.appendChild(m);
+            li.appendChild(box);
+            if (j.status && j.status !== 'done') {
+                var st = document.createElement('span');
+                st.className = 'st' + (j.status === 'failed' ? ' fail' : '');
+                st.textContent = j.status === 'failed' ? (j.msg || '失败') : '生成中';
+                li.appendChild(st);
+            }
+            if (j.file) {
+                var a = document.createElement('a');
+                a.className = 'btn';
+                a.href = api('/download/' + encodeURIComponent(j.file));
+                a.textContent = '下载';
+                li.appendChild(a);
+            }
+            list.appendChild(li);
+        });
+    }
+
+    loadCovers();
+    refresh();
+})();
+</script>
+</body>
+</html>
