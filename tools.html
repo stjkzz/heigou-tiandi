@@ -221,7 +221,7 @@
     };
 
     // ---- 轮询 (带超时上限, 容忍偶发抖动) ----
-    var POLL_MAX = 150;   // 150 x 2s = 5 分钟上限
+    var POLL_MAX = 270;   // 270 x 2s = 9 分钟上限 (免费实例转换约需 3-4 分钟)
     function startPoll(id) {
         stopPoll();
         var n = 0, errs = 0;
